@@ -1,0 +1,177 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#08110f">
+<link rel="manifest" href="./manifest.json">
+<title>EV Doctor</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;padding:22px;
+ background:#08110f;color:white;
+ font-family:Arial,sans-serif;
+}
+header{
+ color:#76f0a6;font-size:28px;
+ font-weight:bold;margin-bottom:30px;
+}
+h1{font-size:30px}
+p{color:#a9bdb1;line-height:1.6}
+.card{
+ background:#14241e;
+ border:1px solid #31513e;
+ padding:20px;border-radius:16px;
+ margin:15px 0;
+}
+.card h3{color:#76f0a6}
+button{
+ background:#76f0a6;color:#08110f;
+ border:0;padding:14px;
+ border-radius:10px;font-weight:bold;
+ width:100%;margin-top:10px;
+}
+input,select,textarea{
+ width:100%;padding:13px;
+ margin:10px 0;
+ border-radius:9px;
+ border:1px solid #31513e;
+ background:#08110f;color:white;
+}
+.result{
+ background:#0b1912;padding:14px;
+ border-radius:10px;margin-top:12px;
+ color:#76f0a6;display:none;
+}
+</style>
+</head>
+
+<body>
+
+<header>⚡ EV DOCTOR</header>
+
+<h1>Your EV Health Assistant</h1>
+<p>Smart care for electric bikes worldwide.</p>
+
+<div class="card">
+<h3>🔋 Battery Health</h3>
+<p>Enter your current battery charge.</p>
+<input id="battery" type="number"
+min="0" max="100" placeholder="Battery %">
+<button onclick="checkBattery()">Check Battery</button>
+<div id="batteryResult" class="result"></div>
+</div>
+
+<div class="card">
+<h3>🛞 Tyre Pressure</h3>
+<p>Enter pressure reading in PSI.</p>
+<input id="tyre" type="number" min="0"
+placeholder="Tyre pressure PSI">
+<button onclick="checkTyre()">Check Pressure</button>
+<div id="tyreResult" class="result"></div>
+</div>
+
+<div class="card">
+<h3>⚡ Motor & Wiring</h3>
+<p>Select the problem you are experiencing.</p>
+<select id="problem">
+<option value="none">No known problem</option>
+<option value="range">Reduced range</option>
+<option value="charging">Charging issue</option>
+<option value="power">Power interruption</option>
+<option value="heat">Unusual heat or smell</option>
+</select>
+<button onclick="checkProblem()">Check Problem</button>
+<div id="problemResult" class="result"></div>
+</div>
+
+<div class="card">
+<h3>🤖 AI EV Doctor</h3>
+<p>Describe your scooter problem.</p>
+<textarea id="question"
+placeholder="Describe your problem..."></textarea>
+<button onclick="diagnose()">Start Diagnosis</button>
+<div id="aiResult" class="result"></div>
+</div>
+
+<div class="card">
+<h3>🧰 Maintenance Reminder</h3>
+<p>Choose your next service date.</p>
+<input type="date" id="service">
+<button onclick="reminder()">Save Reminder</button>
+<div id="serviceResult" class="result"></div>
+</div>
+
+<script>
+function show(id,text){
+ const box=document.getElementById(id);
+ box.style.display="block";
+ box.textContent=text;
+}
+
+function checkBattery(){
+ const v=document.getElementById("battery").value;
+ if(v==="" || v<0 || v>100){
+ show("batteryResult","Enter a valid percentage from 0 to 100.");
+ return;
+ }
+ show("batteryResult",
+ "Charge level: "+v+"%. This is charge level, not actual battery health (SOH).");
+}
+
+function checkTyre(){
+ const v=document.getElementById("tyre").value;
+ if(v==="" || v<=0){
+ show("tyreResult","Enter a valid pressure reading.");
+ return;
+ }
+ show("tyreResult",
+ "Reading: "+v+" PSI. Compare it with your scooter manufacturer's recommended pressure.");
+}
+
+function checkProblem(){
+ const p=document.getElementById("problem").value;
+ const messages={
+ none:"No problem selected. Continue routine maintenance.",
+ range:"Reduced range may relate to battery condition, tyre pressure or riding conditions. Arrange a professional check.",
+ charging:"Have the charger, charging port and battery system inspected by a technician.",
+ power:"Power interruption needs professional electrical inspection.",
+ heat:"Stop riding and charging. Keep away and arrange urgent professional inspection."
+ };
+ show("problemResult",messages[p]);
+}
+
+function diagnose(){
+ const q=document.getElementById("question").value.trim().toLowerCase();
+ let answer="Please describe the symptoms clearly and have the scooter checked by a qualified EV technician.";
+ if(q.includes("range"))
+ answer="Reduced range can have several causes. Check tyre pressure and arrange a professional battery capacity test.";
+ else if(q.includes("charge"))
+ answer="Have the charger and charging system inspected. Do not use damaged or unusually hot equipment.";
+ else if(q.includes("heat")||q.includes("smell"))
+ answer="Safety warning: stop riding and charging. Arrange urgent professional inspection.";
+ else if(q.includes("power"))
+ answer="Power problems require professional inspection of the battery, controller and wiring.";
+ show("aiResult",answer);
+}
+
+function reminder(){
+ const d=document.getElementById("service").value;
+ show("serviceResult",d?
+ "Service date recorded: "+d+". This demo does not send notifications.":
+ "Please select a date.");
+}
+
+if("serviceWorker" in navigator){
+ window.addEventListener("load",()=>{
+ navigator.serviceWorker.register("./sw.js")
+ .catch(error=>console.log(error));
+ });
+}
+</script>
+
+</body>
+</html>
