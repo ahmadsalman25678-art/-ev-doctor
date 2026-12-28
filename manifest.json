@@ -1,0 +1,9 @@
+{
+  "name": "EV Doctor",
+  "short_name": "EV Doctor",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#08110f",
+  "theme_color": "#08110f"
+}
